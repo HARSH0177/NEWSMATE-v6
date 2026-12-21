@@ -33,3 +33,9 @@ Thumbs.db
 public/_v6_backup/
 *.tmp
 *.bak
+
+# Optional Python retrieval service
+.venv/
+__pycache__/
+.pytest_cache/
+retrieval/results/

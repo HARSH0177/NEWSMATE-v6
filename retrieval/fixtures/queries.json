@@ -1,0 +1,32 @@
+{
+ "dev": [
+  ["Children can use a school card for free Saturday bus travel.", "bus-fares"],
+  ["West Branch study desk bookings after 6 pm are restricted.", "west-library"],
+  ["Installation labour is covered by the residential rooftop grant.", "solar-renters"],
+  ["There is an extended Saturday train service in the summer.", "rail-hours"],
+  ["Electric bikes can be stored at the station.", "bike-parking"],
+  ["The outdoor swimming facility recently reopened.", "pool-hours"],
+  ["The regional airport terminal will close in January.", null],
+  ["Bellmere residents get a discount on theatre tickets.", null],
+  ["The park installed a new water fountain.", null],
+  ["The city offers a grant to buy a heat pump.", null]
+ ],
+ "test": [
+  ["Everyone rides every Bellmere bus for free on weekends.", "bus-fares"],
+  ["The river crossing costs less on Friday evenings.", "ferry-fares"],
+  ["Trains from Central run until eleven on Sunday nights.", "rail-hours"],
+  ["Route 9 buses now leave Central an hour later on work nights.", "bus-hours"],
+  ["North Branch stays open until nine each evening.", "north-library"],
+  ["Anyone can reserve a seat to study at West Branch late at night.", "west-library"],
+  ["All overdue library materials qualify for a late fee waiver.", "book-fines"],
+  ["Renters can apply for rooftop energy funding without the landlord's permission.", "solar-renters"],
+  ["Privately run schools can use council funds to purchase batteries.", "solar-schools"],
+  ["A brand new e-bike qualifies for the cycling subsidy.", "bike-rebate"],
+  ["It costs nothing to leave a bicycle at the station all day.", "bike-parking"],
+  ["Early weekday swimming sessions are open to everyone.", "pool-hours"],
+  ["The city museum is free on Wednesdays.", null],
+  ["The airport operates overnight cargo flights.", null],
+  ["Solar panels have been installed on the roof of the train station.", null],
+  ["Bellmere offers weekend rebates on electric cars.", null]
+ ]
+}

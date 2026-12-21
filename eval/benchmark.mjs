@@ -96,12 +96,12 @@ async function callGemini(model, prompt, maxTok = 800) {
 }
 
 // ─── Multi-Source Retrieval via MCP ───
-async function fetchMCP(queries) {
+async function fetchMCP(queries, claim) {
   try {
     const res = await fetch(MCP_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ queries, maxResults: 8 })
+      body: JSON.stringify({ queries, claim: process.env.MCP_SERVER_URL ? claim : undefined, maxResults: 8 })
     });
     if (!res.ok) return [];
     const data = await res.json();
@@ -236,7 +236,7 @@ const CATEGORY_MAP = {
       const orch = parseJSON(r1, { queries: [item.claim], claimType: 'factual', riskLevel: 'medium' });
 
       // Step 2: Multi-Source Web Retrieval
-      const articles = await fetchMCP(orch.queries);
+      const articles = await fetchMCP(orch.queries, item.claim);
 
       let articlesContext = '';
       let searchMode = 'mcp';

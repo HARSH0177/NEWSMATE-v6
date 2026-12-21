@@ -7,6 +7,7 @@ const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js');
 const { SSEServerTransport } = require('@modelcontextprotocol/sdk/server/sse.js');
 const { z } = require('zod');
 
+const { rankEvidence } = require('./rank-evidence');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -237,7 +238,8 @@ mcpServer.tool(
   async ({ query, maxResults }) => {
     try {
       const results = await searchAll(query, maxResults);
-      return { content: [{ type: 'text', text: JSON.stringify({ success: true, count: results.length, results: results.slice(0, 20) }, null, 2) }] };
+      const ranked = await rankEvidence(query, results.slice(0, 20));
+      return { content: [{ type: 'text', text: JSON.stringify({ success: true, count: results.length, ...ranked }, null, 2) }] };
     } catch (e) {
       return { content: [{ type: 'text', text: JSON.stringify({ success: false, error: e.message }) }], isError: true };
     }
@@ -256,7 +258,7 @@ app.get('/sse', async (req, res) => {
 app.post('/messages', async (req, res) => {
   const transport = transports[req.query.sessionId];
   if (!transport) return res.status(400).json({ error: 'No active SSE session' });
-  await transport.handlePostMessage(req, res);
+  await transport.handlePostMessage(req, res, req.body);
 });
 
 // ─── REST endpoints ─────────────────────────────────────────────────────────
@@ -333,7 +335,7 @@ function sanitizeQuery(q) {
 }
 
 app.post('/mcp/search', async (req, res) => {
-  const { query, queries, maxResults = 10 } = req.body || {};
+  const { claim, query, queries, maxResults = 10 } = req.body || {};
   if (!query && !(Array.isArray(queries) && queries.length))
     return res.status(400).json({ success: false, error: 'Provide query or queries' });
   const terms = (Array.isArray(queries) && queries.length) ? queries.slice(0, 5) : [query];
@@ -341,14 +343,15 @@ app.post('/mcp/search', async (req, res) => {
   // Universal multi-query expansion: keeps exact term + stripped key entities
   const sanitizedTerms = [];
   for (const t of terms) {
-    if (!t) continue;
+    if (typeof t !== 'string') continue;
     const cleanT = t.trim();
     if (cleanT && !sanitizedTerms.includes(cleanT)) sanitizedTerms.push(cleanT);
     const stripped = sanitizeQuery(cleanT);
     if (stripped && stripped.length > 3 && !sanitizedTerms.includes(stripped)) sanitizedTerms.push(stripped);
   }
 
-  console.log(`[search] Sanitized terms:`, sanitizedTerms);
+  if (!sanitizedTerms.length)
+    return res.status(400).json({ success: false, error: 'Provide a non-empty search string' });
   try {
     const all = [];
     const termBatches = await Promise.all(
@@ -361,12 +364,15 @@ app.post('/mcp/search', async (req, res) => {
     const seen = new Set(), final = [];
     for (const a of all) { if (!a.url || seen.has(a.url)) continue; seen.add(a.url); final.push(a); }
     console.log(`[search] → ${final.length} articles`);
-    res.json({ success: true, count: final.length, results: final.slice(0, 25) });
+    const target = typeof claim === 'string' && claim.trim() ? claim : sanitizedTerms[0];
+    const ranked = await rankEvidence(target, final.slice(0, 25));
+    res.json({ success: true, count: final.length, ...ranked });
   } catch (e) { res.status(500).json({ success: false, error: e.message }); }
 });
 
 // ─── Start ──────────────────────────────────────────────────────────────────
-app.listen(PORT, '0.0.0.0', () => {
+module.exports = app;
+if (require.main === module) app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 NewsMate V6 Server running on port ${PORT}`);
   console.log(`   Frontend  : http://localhost:${PORT}`);
   console.log(`   MCP SSE   : http://localhost:${PORT}/sse`);

@@ -1,12 +1,12 @@
 {
   "name": "newsmate-v6",
   "version": "6.0.0",
-  "description": "NewsMate — Production Multi-Agent AI Fact-Checking Engine using Corrective RAG (CRAG) & Gemini 1.5 Flash",
+  "description": "NewsMate - Multi-source claim verification with MCP search and optional semantic ranking",
   "main": "mcp-server.js",
   "scripts": {
     "start": "node mcp-server.js",
     "eval": "node eval/benchmark.mjs",
-    "test": "node --test test/unit.test.mjs"
+    "test": "node --test test/unit.test.mjs test/retrieval.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
